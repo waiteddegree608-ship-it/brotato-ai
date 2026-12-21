@@ -1,0 +1,14 @@
+.venv/
+.bgdeps/
+__pycache__/
+*.py[cod]
+*.env
+.env.*
+logs/
+recordings/
+overlay/
+takeover_backup/
+window_check.png
+*.mp4
+*.log
+*.err
