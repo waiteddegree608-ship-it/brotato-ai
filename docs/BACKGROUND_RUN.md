@@ -1,11 +1,10 @@
-> 历史记录。文中部分实验脚本、备份和录像仅在原实验环境保留。运行说明以仓库首页为准。
+# 后台跑一局
 
-# 后台实测入口
+先按[首页](../README.md)安装依赖。实测环境为 Windows、Brotato v1.2.0.7、简体中文、窗口客户区 1280 × 800。先手动启动游戏并检查按键设置。
 
-在项目目录运行 `python cv_bot/window_run.py --fresh`，保持原版游戏窗口已打开，客户区 1280×800，从菜单或战败结算页开始。若已经在战斗，去掉 `--fresh`。每次只启动一个实例。旧的 `runner.py` 单独运行仍会使用前台键鼠。
+1. 在仓库根目录用已装依赖的 Python 执行 `python cv_bot/window_run.py --probe`。它会保存 window_check.png 并测试两秒录像，不发操作。确认画面只包含游戏，人物、文字和边框完整。
+2. 从菜单或战败结算页运行 `python cv_bot/window_run.py --profile ranger --fresh`。如果已经在战斗，去掉 --fresh，接管时可能缺少前面波次的面板状态。只开一个控制实例。
+3. Windows Graphics Capture 抓取 Brotato 窗口，PostMessage 定向发送输入。可以遮挡窗口，保持游戏不最小化、不缩放、不切换全屏。不要同时手动控制。窗口模式仍共享 CPU、GPU 和音频。
+4. 一局后退出。中途在运行终端按 Ctrl+C 停止，检查游戏是否已暂停。日志和录像在 logs 与 recordings 中，重新发布前先检查隐私。控制循环的计时原点与录像编码起点可能有偏差。
 
-- 后台入口限定窗口名 Brotato 和进程 Brotato.exe。Windows Graphics Capture 只取这个窗口，按键和点击通过 PostMessage 定向投递。可以让其他应用遮挡它。不要最小化、调整窗口大小、切换全屏或同时操作游戏。窗口停帧可能导致退出。它与其他程序共享 CPU、GPU 和音频，不提供虚拟机隔离。
-- `python cv_bot/window_run.py --probe` 测试抓图和 2 秒录像，不发送游戏操作。windows-capture 2.0.1 安装在项目 .bgdeps。其他依赖使用原项目环境。
-- 录像位于 recordings/window_carbon_nightmare_*.mp4。日志的 hp_drop 和 low_hp_end 记录时间、角色网格坐标、移动向量、原因、估算血量百分比、边界、斩击数量、抓图完成到发键前延迟毫秒、冲刺速度向量和大怪蓄力方向。时间以控制循环开始计，录像编码起点可能有偏差。
-- 复测用 `python ab8.py`、`python audit_shop.py`、`python audit_bank8.py` 和 `python check_bank.py`。离线回放使用零指令，无法模拟路线变化带来的新怪物位置。
-- 存钱罐在每波首次观察余额时固定预算。常规保留上波实存加预计利息、当前余额 55%、55 金中的较大值，不超过现有余额和阶段上限。满槽时普通武器、道具、刷新共用预算，紫色及以上弹弓或紧急生存卡可动用一半，缺武器时优先补槽。第 16 至 19 波上限依次为 420、275、140、0。日志 [bank] 可检查实际结余和估算收益。
+当前 runner.py 是供窗口驱动调用的模块。旧笔记中的独立运行器、前台输入、批量巡检及实验脚本不属于当前启动流程。
