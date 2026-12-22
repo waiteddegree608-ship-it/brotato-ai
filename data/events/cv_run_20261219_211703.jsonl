@@ -1,0 +1,4 @@
+{"t":0.9,"event":"shop","action":"lock","desc":"锁定神装【弹弓 原始 伤害：10(+80%) 】(分109)","wave":1}
+{"t":7.4,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第1次)","wave":1}
+{"t":12.3,"event":"shop","action":"reroll","desc":"刷新商店(刷新-4, 第2次)","wave":1}
+{"t":17.1,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":1}

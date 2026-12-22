@@ -1,0 +1,8 @@
+{"t":6.3,"event":"upgrade","desc":"升级卡#3(分23.0)","wave":1}
+{"t":9.9,"event":"shop","action":"buy","desc":"买入【医疗枪 医疗，枪械 伤害：10(+1】(分114)","wave":1}
+{"t":14.8,"event":"shop","action":"reroll","desc":"刷新商店(刷新-2, 第1次)","wave":1}
+{"t":18.8,"event":"shop","action":"lock","desc":"锁定神装【冲锋枪 枪械 伤害：3（+50%) 】(分78)","wave":1}
+{"t":23.4,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第2次)","wave":1}
+{"t":27.6,"event":"shop","action":"lock","desc":"锁定神装【肥料 道具 +8收获 ×-1近战伤害】(分55)","wave":1}
+{"t":31.7,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":1}
+{"t":58.8,"event":"end","outcome":"defeat","wave":2}

@@ -1,0 +1,24 @@
+{"t":22.4,"event":"upgrade","desc":"升级卡#4(分14.0)","wave":1}
+{"t":25.9,"event":"shop","action":"buy","desc":"买入【弹弓 原始 伤害：11|10(+80】(分109)","wave":1}
+{"t":30.3,"event":"shop","action":"buy","desc":"买入【失落鸭鸭 道具 +8幸运 -1元素伤】(分19)","wave":1}
+{"t":33.8,"event":"shop","action":"reroll","desc":"刷新商店(刷新-1, 第1次)","wave":1}
+{"t":37.5,"event":"shop","action":"lock","desc":"锁定神装【弹弓 原始 伤害：11|10(+80】(分109)","wave":1}
+{"t":41.6,"event":"shop","action":"reroll","desc":"刷新商店(刷新-2, 第2次)","wave":1}
+{"t":45.6,"event":"shop","action":"lock","desc":"锁定神装【弹弓 原始 伤害：11|10(+80】(分109)","wave":1}
+{"t":49.8,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":1}
+{"t":83.0,"event":"upgrade","desc":"升级卡#2(分16.0)","wave":2}
+{"t":86.4,"event":"shop","action":"reroll","desc":"刷新商店(刷新-2, 第1次)","wave":2}
+{"t":90.4,"event":"shop","action":"buy","desc":"买入【弹弓 原始 伤害：11|10(+80】(分109)","wave":2}
+{"t":94.8,"event":"shop","action":"buy","desc":"买入【优惠券 限制(0/5) ·-5%道具】(分42)","wave":2}
+{"t":98.4,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第2次)","wave":2}
+{"t":102.0,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":2}
+{"t":140.1,"event":"upgrade","desc":"升级卡#1(分14.4)","wave":3}
+{"t":143.5,"event":"shop","action":"buy","desc":"买入【弹弓 原始 伤害：11|10(+80】(分109)","wave":3}
+{"t":147.7,"event":"shop","action":"buy","desc":"买入【失落鸭鸭 道具 +8幸运 -1元素伤】(分19)","wave":3}
+{"t":151.3,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第1次)","wave":3}
+{"t":155.2,"event":"shop","action":"lock","desc":"锁定神装【冲锋枪 枪械 伤害：3（+50%) 】(分78)","wave":3}
+{"t":159.6,"event":"shop","action":"reroll","desc":"刷新商店(刷新-4, 第2次)","wave":3}
+{"t":164.5,"event":"shop","action":"lock","desc":"锁定神装【冲锋枪 枪械 伤害：3（+50%) 】(分78)","wave":3}
+{"t":169.2,"event":"shop","action":"lock","desc":"锁定神装【左轮手枪 枪械 伤害：16|15(+】(分78)","wave":3}
+{"t":173.4,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":3}
+{"t":199.8,"event":"end","outcome":"defeat","wave":4}

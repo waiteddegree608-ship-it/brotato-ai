@@ -1,0 +1,9 @@
+{"t":14.9,"event":"upgrade","desc":"升级卡#4(分23.0)","wave":1}
+{"t":19.3,"event":"upgrade","desc":"升级卡#2(分16.0)","wave":1}
+{"t":23.5,"event":"shop","action":"buy","desc":"买入【医疗枪 医疗，枪械 伤害：10(+1】(分114)","wave":1}
+{"t":26.9,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第1次)","wave":1}
+{"t":30.5,"event":"shop","action":"buy","desc":"买入【冲锋枪 枪械 伤害：3（+50%) 】(分78)","wave":1}
+{"t":34.6,"event":"shop","action":"buy","desc":"买入【伐木工人衬衫 独特的 ·树木能被一击】(分22)","wave":1}
+{"t":39.0,"event":"shop","action":"reroll","desc":"刷新商店(刷新-4, 第2次)","wave":1}
+{"t":43.5,"event":"shop","action":"buy","desc":"买入【医疗枪 医疗，枪械 伤害：10(+1】(分114)","wave":1}
+{"t":47.4,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":1}

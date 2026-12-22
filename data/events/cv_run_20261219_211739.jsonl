@@ -1,0 +1,6 @@
+{"t":13.3,"event":"upgrade","desc":"升级卡#4(分13.5)","wave":1}
+{"t":18.0,"event":"shop","action":"buy","desc":"买入【弹弓 原始 伤害：10(+80%) 】(分109)","wave":1}
+{"t":22.3,"event":"shop","action":"reroll","desc":"刷新商店(刷新-2, 第1次)","wave":1}
+{"t":26.5,"event":"shop","action":"reroll","desc":"刷新商店(刷新-3, 第2次)","wave":1}
+{"t":31.5,"event":"shop","action":"buy","desc":"买入【医疗枪 医疗，枪械 伤害：10(+1】(分114)","wave":1}
+{"t":35.6,"event":"shop","action":"go","desc":"点击出发进入下一波","wave":1}
