@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" font-family="monospace" fill="#dce9fa">
+<rect width="960" height="330" rx="18" fill="#101b2e"/>
+<text x="34" y="44" font-size="23" font-weight="bold">RANGER  /  SLINGSHOT</text>
+<text x="927" y="43" font-size="17" text-anchor="end">71 RUNS   ·   MEDIAN 11   ·   BEST 16</text>
+<path d="M61 225 H927" stroke="#455974" stroke-dasharray="3 4"/><text x="30" y="230" font-size="15">5</text>
+<path d="M61 165 H927" stroke="#455974" stroke-dasharray="3 4"/><text x="30" y="170" font-size="15">11</text>
+<path d="M61 125 H927" stroke="#455974" stroke-dasharray="3 4"/><text x="30" y="130" font-size="15">15</text>
+<path d="M61 75 H927" stroke="#455974" stroke-dasharray="3 4"/><text x="30" y="80" font-size="15">20</text>
+<rect x="65" y="115" width="9" height="160" rx="2" fill="#ffcb67"><title>#1 W16</title></rect>
+<text x="69" y="105" fill="#ffcb67" text-anchor="middle" font-size="17">16</text>
+<text x="69" y="304" text-anchor="middle" font-size="15">#1</text>
+<rect x="77" y="155" width="9" height="120" rx="2" fill="#5ad7c2"><title>#2 W12</title></rect>
+<rect x="89" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#3 W11</title></rect>
+<rect x="101" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#4 W11</title></rect>
+<rect x="113" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#5 W10</title></rect>
+<rect x="125" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#6 W11</title></rect>
+<rect x="137" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#7 W11</title></rect>
+<text x="153" y="304" text-anchor="middle" font-size="15">#8</text>
+<rect x="161" y="205" width="9" height="70" rx="2" fill="#6f90bd"><title>#9 W7</title></rect>
+<rect x="173" y="155" width="9" height="120" rx="2" fill="#5ad7c2"><title>#10 W12</title></rect>
+<rect x="185" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#11 W8</title></rect>
+<rect x="197" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#12 W8</title></rect>
+<rect x="209" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#13 W11</title></rect>
+<rect x="221" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#14 W10</title></rect>
+<rect x="233" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#15 W10</title></rect>
+<rect x="245" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#16 W8</title></rect>
+<rect x="257" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#17 W11</title></rect>
+<rect x="269" y="205" width="9" height="70" rx="2" fill="#6f90bd"><title>#18 W7</title></rect>
+<rect x="281" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#19 W11</title></rect>
+<rect x="293" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#20 W11</title></rect>
+<text x="297" y="304" text-anchor="middle" font-size="15">#20</text>
+<rect x="305" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#21 W11</title></rect>
+<rect x="317" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#22 W11</title></rect>
+<rect x="329" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#23 W11</title></rect>
+<rect x="341" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#24 W11</title></rect>
+<rect x="353" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#25 W11</title></rect>
+<rect x="365" y="185" width="9" height="90" rx="2" fill="#6f90bd"><title>#26 W9</title></rect>
+<rect x="377" y="155" width="9" height="120" rx="2" fill="#5ad7c2"><title>#27 W12</title></rect>
+<rect x="389" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#28 W11</title></rect>
+<rect x="401" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#29 W11</title></rect>
+<rect x="413" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#30 W11</title></rect>
+<text x="417" y="304" text-anchor="middle" font-size="15">#30</text>
+<rect x="425" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#31 W11</title></rect>
+<rect x="437" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#32 W11</title></rect>
+<rect x="449" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#33 W11</title></rect>
+<rect x="461" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#34 W8</title></rect>
+<rect x="473" y="215" width="9" height="60" rx="2" fill="#6f90bd"><title>#35 W6</title></rect>
+<rect x="485" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#36 W10</title></rect>
+<rect x="497" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#37 W10</title></rect>
+<rect x="509" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#38 W10</title></rect>
+<rect x="521" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#39 W10</title></rect>
+<rect x="533" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#40 W8</title></rect>
+<text x="537" y="304" text-anchor="middle" font-size="15">#40</text>
+<rect x="545" y="205" width="9" height="70" rx="2" fill="#6f90bd"><title>#41 W7</title></rect>
+<rect x="557" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#42 W11</title></rect>
+<rect x="569" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#43 W11</title></rect>
+<rect x="581" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#44 W11</title></rect>
+<rect x="593" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#45 W10</title></rect>
+<rect x="605" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#46 W10</title></rect>
+<rect x="617" y="205" width="9" height="70" rx="2" fill="#6f90bd"><title>#47 W7</title></rect>
+<rect x="629" y="185" width="9" height="90" rx="2" fill="#6f90bd"><title>#48 W9</title></rect>
+<rect x="641" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#49 W11</title></rect>
+<rect x="653" y="155" width="9" height="120" rx="2" fill="#5ad7c2"><title>#50 W12</title></rect>
+<text x="657" y="304" text-anchor="middle" font-size="15">#50</text>
+<rect x="665" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#51 W11</title></rect>
+<rect x="677" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#52 W8</title></rect>
+<rect x="689" y="195" width="9" height="80" rx="2" fill="#6f90bd"><title>#53 W8</title></rect>
+<rect x="701" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#54 W11</title></rect>
+<rect x="713" y="205" width="9" height="70" rx="2" fill="#6f90bd"><title>#55 W7</title></rect>
+<rect x="725" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#56 W11</title></rect>
+<rect x="737" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#57 W11</title></rect>
+<rect x="749" y="125" width="9" height="150" rx="2" fill="#ffcb67"><title>#58 W15</title></rect>
+<text x="753" y="115" fill="#ffcb67" text-anchor="middle" font-size="17">15</text>
+<text x="753" y="304" text-anchor="middle" font-size="15">#58</text>
+<rect x="761" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#59 W10</title></rect>
+<rect x="773" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#60 W11</title></rect>
+<rect x="785" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#61 W11</title></rect>
+<rect x="797" y="175" width="9" height="100" rx="2" fill="#6f90bd"><title>#62 W10</title></rect>
+<rect x="809" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#63 W11</title></rect>
+<rect x="821" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#64 W11</title></rect>
+<rect x="833" y="115" width="9" height="160" rx="2" fill="#ffcb67"><title>#65 W16</title></rect>
+<text x="837" y="105" fill="#ffcb67" text-anchor="middle" font-size="17">16</text>
+<text x="837" y="304" text-anchor="middle" font-size="15">#65</text>
+<rect x="845" y="185" width="9" height="90" rx="2" fill="#6f90bd"><title>#66 W9</title></rect>
+<rect x="857" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#67 W11</title></rect>
+<rect x="869" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#68 W11</title></rect>
+<rect x="881" y="155" width="9" height="120" rx="2" fill="#5ad7c2"><title>#69 W12</title></rect>
+<rect x="893" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#70 W11</title></rect>
+<rect x="905" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#71 W11</title></rect>
+<rect x="917" y="165" width="9" height="110" rx="2" fill="#6f90bd"><title>#72 W11</title></rect>
+<text x="921" y="304" text-anchor="middle" font-size="15">#72</text>
+</svg>
