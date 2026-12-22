@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Ne猫猫 · 土豆兄弟噩梦 AI 雷达</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    color: #eaf6ff;
+    font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    padding: 14px;
+    width: 340px;
+    overflow: hidden;
+  }
+  .panel {
+    background: rgba(12, 18, 28, 0.78);
+    border: 1px solid rgba(99, 210, 255, 0.35);
+    border-radius: 14px;
+    padding: 12px 14px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #7ee3ff;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 79, 100, 0.25);
+    border: 1px solid rgba(255, 79, 100, 0.6);
+    color: #ffb3bc;
+    font-weight: 600;
+  }
+  .badge.ok {
+    background: rgba(56, 239, 125, 0.2);
+    border-color: rgba(56, 239, 125, 0.55);
+    color: #9ff7be;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #b7d7eb;
+    margin-bottom: 8px;
+  }
+  .stats b { color: #ffffff; }
+  canvas {
+    width: 100%;
+    height: 175px;
+    background: rgba(5, 10, 18, 0.85);
+    border-radius: 10px;
+    border: 1px solid rgba(126, 227, 255, 0.2);
+    display: block;
+    margin-bottom: 9px;
+  }
+  .thought {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #fff6c9;
+    background: rgba(255, 225, 110, 0.08);
+    border-left: 3px solid #ffd45c;
+    padding: 6px 9px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    min-height: 38px;
+  }
+  .log {
+    font-size: 11px;
+    color: #9ec0d6;
+    line-height: 1.45;
+    max-height: 76px;
+    overflow: hidden;
+  }
+  .log div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header">
+      <div class="title">🐱 Ne猫猫 · 噩梦 AI</div>
+      <div id="badge" class="badge">等待连接</div>
+    </div>
+    <div class="stats">
+      <span>波次 <b id="wave">-</b></span>
+      <span>时间 <b id="timer">-</b></span>
+      <span>金币 <b id="gold">-</b></span>
+      <span>HP <b id="hp">-</b></span>
+    </div>
+    <canvas id="radar" width="312" height="175"></canvas>
+    <div id="thought" class="thought">Ne猫猫已上线，等待连接《土豆兄弟》...</div>
+    <div id="log" class="log"></div>
+  </div>
+<script>
+const canvas = document.getElementById("radar");
+const ctx = canvas.getContext("2d");
+
+function drawRadar(d) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const b = d.bounds || [0, 0, 1920, 1080];
+  const minX = b[0], minY = b[1], maxX = b[2], maxY = b[3];
+  const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+  const pad = 10;
+  const sx = (canvas.width - pad * 2) / w;
+  const sy = (canvas.height - pad * 2) / h;
+  const mapX = x => pad + (x - minX) * sx;
+  const mapY = y => pad + (y - minY) * sy;
+
+  // Arena outline
+  ctx.strokeStyle = "rgba(126, 227, 255, 0.25)";
+  ctx.strokeRect(pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
+
+  // Gold
+  ctx.fillStyle = "rgba(255, 220, 90, 0.55)";
+  for (const g of (d.golds || [])) {
+    ctx.fillRect(mapX(g[0]) - 1, mapY(g[1]) - 1, 2.2, 2.2);
+  }
+  // Consumables (fruit green, crate gold-cyan)
+  for (const c of (d.consumables || [])) {
+    ctx.fillStyle = c[2] ? "#5ef2ff" : "#4eff91";
+    ctx.beginPath();
+    ctx.arc(mapX(c[0]), mapY(c[1]), c[2] ? 4 : 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Red spawn X
+  ctx.strokeStyle = "rgba(255, 75, 95, 0.7)";
+  ctx.lineWidth = 1.4;
+  for (const br of (d.births || [])) {
+    const x = mapX(br[0]), y = mapY(br[1]);
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y - 3); ctx.lineTo(x + 3, y + 3);
+    ctx.moveTo(x + 3, y - 3); ctx.lineTo(x - 3, y + 3);
+    ctx.stroke();
+  }
+  // Enemies & Bosses
+  for (const e of (d.enemies || [])) {
+    const isBoss = e[2];
+    const isLoot = e[3];
+    ctx.fillStyle = isBoss ? "#ff2957" : (isLoot ? "#ffe066" : "rgba(255, 110, 110, 0.85)");
+    ctx.beginPath();
+    ctx.arc(mapX(e[0]), mapY(e[1]), isBoss ? 5.2 : 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Projectiles
+  ctx.fillStyle = "#ff5af1";
+  for (const p of (d.projectiles || [])) {
+    ctx.beginPath();
+    ctx.arc(mapX(p[0]), mapY(p[1]), 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Player + movement vector arrow
+  if (d.player && d.player.length === 2) {
+    const px = mapX(d.player[0]), py = mapY(d.player[1]);
+    const mv = d.move || [0, 0];
+    ctx.strokeStyle = "#7ee3ff";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(px + mv[0] * 18, py + mv[1] * 18);
+    ctx.stroke();
+
+    ctx.fillStyle = "#7ee3ff";
+    ctx.beginPath();
+    ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    const d = await r.json();
+    const badge = document.getElementById("badge");
+    if (d.connected) {
+      badge.className = "badge ok";
+      badge.textContent = d.mode === "combat" ? "战斗接管中" : (d.mode === "shop" ? "商店构筑中" : (d.mode === "upgrades" ? "升级抉择中" : "已连接"));
+    } else {
+      badge.className = "badge";
+      badge.textContent = "等待连接";
+    }
+    document.getElementById("wave").textContent = d.wave || "-";
+    document.getElementById("timer").textContent = d.mode === "combat" ? `${d.time_left}s` : "-";
+    document.getElementById("gold").textContent = d.gold ?? "-";
+    document.getElementById("hp").textContent = d.mode === "combat" ? `${Math.round(d.hp)}/${Math.round(d.max_hp)}` : "-";
+    document.getElementById("thought").textContent = d.thought || "";
+    const log = document.getElementById("log");
+    log.innerHTML = (d.recent_actions || []).slice(0, 4).map(x => `<div>${x}</div>`).join("");
+    drawRadar(d);
+  } catch (e) {}
+  setTimeout(tick, 75);
+}
+tick();
+</script>
+</body>
+</html>

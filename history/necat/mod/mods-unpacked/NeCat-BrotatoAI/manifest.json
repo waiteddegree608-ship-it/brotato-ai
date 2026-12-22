@@ -1,0 +1,31 @@
+{
+  "name": "BrotatoAI",
+  "namespace": "NeCat",
+  "version_number": "1.0.0",
+  "description": "NeCat (氦猫猫) local real-time state & control bridge for autonomous Brotato gameplay and Bilibili recording.",
+  "website_url": "",
+  "dependencies": [],
+  "extra": {
+    "godot": {
+      "authors": [
+        "NeCat"
+      ],
+      "tags": [
+        "ai",
+        "bridge",
+        "utility"
+      ],
+      "compatible_mod_loader_version": [
+        "6.0.0",
+        "6.1.0",
+        "6.2.0",
+        "6.3.0"
+      ],
+      "compatible_game_version": [
+        "1.1.15.4",
+        "1.1.15",
+        "1.1"
+      ]
+    }
+  }
+}
