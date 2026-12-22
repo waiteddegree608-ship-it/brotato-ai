@@ -14,6 +14,7 @@ from cv_bot import carbon_collect, carbon_breakout, carbon_sweep
 import numpy as np
 
 from cv_bot.carbon_vision import H_GRID, W_GRID
+from cv_bot.weapons import slingshot_clear_time
 
 _INV_SQRT2 = 1.0 / math.sqrt(2.0)
 W_MDP = 80
@@ -116,8 +117,11 @@ def _pursuit_cost(threats, vx, vy, lag, limits):
     return worst
 
 
+
+
 class CarbonPlanner:
-    def __init__(self) -> None:
+    def __init__(self, clear_time=slingshot_clear_time) -> None:
+        self.clear_time = clear_time
         self._last_dir = (0.0, 0.0)
         self._last_charge = -10.
         self._dash_history = ()
@@ -161,24 +165,7 @@ class CarbonPlanner:
 
     def _estimate_front_ttk(self, percept: Dict[str, Any]) -> Tuple[float, float]:
         """Real-time Slingshot primary-target DPS & nearest-blocker TTK estimation (seconds)."""
-        w_cnt = max(1, min(6, self._weapons_owned))
-        ranged = float(self._stats.get("远程伤害", 0)) if self._stats else 0.0
-        pct_dmg = float(self._stats.get("伤害", 0)) if self._stats else 0.0
-        atk_spd = float(self._stats.get("攻击速度", 0)) if self._stats else 0.0
-        crit_pct = max(0.0, min(100.0, float(self._stats.get("暴击率", 3)) if self._stats else 3.0))
-        base_d = 10.5 if self._wave <= 3 else (13.0 if self._wave <= 8 else (16.0 if self._wave <= 13 else 18.5))
-        hit_dmg = max(1.0, (base_d + 0.80 * ranged) * max(0.25, 1.0 + 0.01 * pct_dmg))
-        exp_hit = hit_dmg * (1.0 + 0.01 * crit_pct)  # Slingshot 2.0x crit multiplier
-        cd = 1.04 / max(0.35, 1.0 + 0.01 * atk_spd)
-        enemy_cnt = int(percept.get("enemy_count", 0))
-        bounce_focus = 1.20 if enemy_cnt >= 3 else 1.0
-        front_dps = (w_cnt * exp_hit / cd) * bounce_focus
-
-        nm = percept.get("nearest_mob_g")
-        mob_area = float(nm[2]) if nm is not None else 180.0
-        size_mult = 1.0 if mob_area <= 215.0 else (2.15 if mob_area <= 360.0 else 4.5)
-        est_hp = (4.0 + 3.2 * (self._wave - 1)) * (1.0 + 0.08 * max(0, self._wave - 6)) * 1.35 * size_mult
-        return est_hp / max(1.0, front_dps), front_dps
+        return self.clear_time(self._wave, self._stats, self._weapons_owned, percept)
 
     def _assess_boss_mode(self, percept: Dict[str, Any]) -> Dict[str, Any]:
         """Classify active Elite/Boss archetype & evaluate build readiness -> evasive_kite vs aggressive_kill!"""

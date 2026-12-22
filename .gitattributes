@@ -1,0 +1,4 @@
+history/snapshots/** -text
+*.csv text eol=lf
+*.jsonl text eol=lf
+*.svg text eol=lf

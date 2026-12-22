@@ -1,18 +1,9 @@
-"""Carbon Stat-Aware Shop, Upgrade, Crate & Pure-Slingshot Economy Brain.
-
-Fixes every strategic & UI flaw of the old OCR brain:
-  1. Purchase Execution Order Law: Discount/economy multipliers (`优惠券`, `回收装置`, `存钱罐`)
-      ALWAYS execute at Priority Tier 0 BEFORE buying weapons or items on the same screen!
-  2. Live Right-Panel `属性` OCR Reader: parses actual current Max HP, HP Regen, Lifesteal,
-     % Damage, Ranged Damage, Attack Speed, Crit, Armor, Dodge, Speed, Luck, and Harvesting
-     so stat weights adapt dynamically to real deficits & caps (e.g. Dodge cap 60%, Speed floor!).
-  3. Pure 6x `弹弓` (`Slingshot`) Weapon-Pool Lock: keeps 100% weapon-pool purity so Brotato's
-     shop RNG floods us with `弹弓`s for +15 Max HP Primitive synergy and fast Tier-2/3/4 combines!
-  4. Pixel-Verified Lock State (`is_lock_button_active`): inspects the silver-grey locked button
-     fill (`mean_gray > 95`) so it NEVER double-toggles a locked card!
-  5. Exact Gold & Reroll Cost Discipline: never wastes gold rerolling when broke.
+"""Ranger economy and OCR. Core weapon offers precede discounts.
+See docs/ALGORITHMS.md for merge, locking and savings tradeoffs.
 """
 import re
+from cv_bot.economy import ranger_budget
+from cv_bot.weapons import choose_merge, slingshot_value
 from typing import Dict, List, Optional, Tuple
 import cv2
 import numpy as np
@@ -239,8 +230,11 @@ def is_lock_button_visually_locked(bgr_1280: np.ndarray, lx: int, ly: int) -> bo
 
 
 class CarbonShopBrain:
-    def __init__(self) -> None:
-        self.ocr = RapidOCR(intra_op_num_threads=3, inter_op_num_threads=1)
+    def __init__(self, budget=ranger_budget, ocr=None) -> None:
+        self.budget = budget
+        self.savings = {}
+        self.locks = {}
+        self.ocr = ocr if ocr is not None else RapidOCR(intra_op_num_threads=3, inter_op_num_threads=1)
         self.last_stats: Dict[str, int] = {}
         self.owned_sidearms: set = set()
         self.has_piggy_bank: bool = False
@@ -250,6 +244,10 @@ class CarbonShopBrain:
         self.has_crit_synergy: bool = False
         self.monkey_count: int = 0
         self._pending_merge: bool = False
+
+    @property
+    def weapons_owned(self):
+        return getattr(self, "_last_weapons_owned", 6)
 
     def reset_run(self) -> None:
         self._refresh_balance = None
@@ -262,9 +260,8 @@ class CarbonShopBrain:
         self.has_crit_synergy = False
         self.monkey_count = 0
         self._pending_merge = False
-        if hasattr(self, "ocr"):
-            setattr(self.ocr, "_persist_locked", {})
-            self.ocr._savings = {}
+        self.savings.clear()
+        self.locks.clear()
 
     def scan(self, bgr_1280: np.ndarray) -> List[Tuple[int, int, str, float]]:
         if bgr_1280.shape[1] != 1280 or bgr_1280.shape[0] != 800:
@@ -838,7 +835,7 @@ class CarbonShopBrain:
                         if mg_u:
                             upg_gold = int(mg_u.group(1))
                             break
-                savings = getattr(self.ocr,"_savings",{})
+                savings = self.savings
                 keep = savings.get("left",0) if self.has_piggy_bank and wave<19 else 0
                 if keep and (upg_gold is None or upg_gold-rcost_u < keep+keep//5):
                     return (*(col_btns[best_col] or (132+best_col*242,495)), f"保本升级#{best_col+1} {col_texts[best_col][:18]}")
@@ -1104,32 +1101,6 @@ class CarbonShopBrain:
                 eq_by_tier[4].append((wx_s, wy_s))
         return eq_by_tier
 
-    def _piggy_bank_policy(self, wave, stats, weapons_owned, gold):
-        """Freeze the savings target on first observation each shop.
-        The OCR object survives wave reloads. Only carry actual departure gold.
-        """
-        if not self.has_piggy_bank:
-            return 0, False
-        bank = self.ocr._savings if hasattr(self.ocr,"_savings") else {}
-        self.ocr._savings = bank
-        if gold is not None and bank.get("wave") != wave:
-            carry = bank.get("left",0) if bank.get("wave")==wave-1 else 0
-            # Reinvest previous principal + estimated interest, and save part
-            # of fresh income. Release principal over the last shops.
-            target = max(carry + carry//5, (gold*55)//100, 55)
-            cap = {16:420,17:275,18:140,19:0}.get(wave,520)
-            bank.update(wave=wave, opening=gold, target=min(gold,target,cap))
-        reserve = bank.get("target",0) if wave < 19 else 0
-        critical = wave >= 5 and (stats.get("护甲",0)<wave//3 or
-                    stats.get("最大生命值",0)<18+2*wave or
-                    max(stats.get("生命窃取",0),stats.get("生命再生",0))<=0)
-        # The first Pursuer wave needs room to kite and recover between hits.
-        # Keep rerolls above principal. Allow defensive purchases only under
-        # the existing half-reserve rule when both stats are weak.
-        critical = critical or (wave == 10 and stats.get("速度", 99) < 10
-            and max(stats.get("生命窃取", 99), stats.get("生命再生", 99)) < 5)
-        return reserve, critical
-
     def decide_shop_click(
         self,
         items: List[Tuple[int, int, str, float]],
@@ -1194,32 +1165,10 @@ class CarbonShopBrain:
             # Adrenaline brain icon has bright lavender-pink pixels (R 185..235, G 145..195, B 185..238) inside purple frame
             if stats.get("闪避", 0) >= 5 and int(np.sum((ir >= 185) & (ig >= 145) & (ig <= 198) & (ib >= 185) & (ib >= ig + 20))) >= 45:
                 self.has_adrenaline = True
-        piggy_reserve, piggy_emergency = self._piggy_bank_policy(wave, stats, weapons_owned, gold)
-        # Budget the next fight first. Re-evaluate after each purchase so
-        # an already repaired build can resume saving the remaining balance.
-        weak = []
-        if 7 <= wave <= 18 and weapons_owned >= 6:
-            for key, goal in (("远程伤害", wave-1), ("攻击速度", min(50, 3*wave+5)),
-                              ("护甲", wave//2), ("最大生命值", 18+2*wave),
-                              ("速度", 12 if wave>=9 else 8)):
-                if stats.get(key,999) < goal:
-                    weak.append(key)
-            if max(stats.get("生命窃取",99),stats.get("生命再生",99)) < 4:
-                weak.append("回复")
-        urgent_shop = bool(weak) and wave in (10,11,14,15,16,17,18)
-        search = urgent_shop or (bool(weak) and self.has_piggy_bank and wave>=7)
-        immobile = (wave in (10,11) and weapons_owned==6 and
-                    0 < stats.get("最大生命值",99) < 38 and stats.get("速度",99) < 6)
+        piggy_reserve, piggy_emergency, weak, urgent_shop, search, immobile = self.budget(
+            self.savings, self.has_piggy_bank, wave, stats, weapons_owned, gold
+        )
         if search and self.has_piggy_bank and gold is not None:
-            # A 95g item must still fit after the reroll, but an additional
-            # 20% reserve can strand the build without HP or movement.
-            if immobile:
-                piggy_reserve = min(30,piggy_reserve)
-                piggy_emergency = True
-            # 20% of opening balance at most before high-risk fights.
-            initial = self.ocr._savings.get("opening",gold)
-            piggy_reserve = min(piggy_reserve, min(160, initial//5) if urgent_shop
-                                else min(300, initial*2//5))
             print(f"[bank-search] W{wave} gaps={weak} floor={piggy_reserve} gold={gold}")
         go_btn = None
         for cx_g, cy_g, txt_g, conf_g in items:
@@ -1280,11 +1229,7 @@ class CarbonShopBrain:
         lock_candidates = []  # (score, lx, ly, label, col_lock_key)
         locked_count = sum(1 for x in card_locked if x)
 
-        # Cross-wave persistent lock table stored on `self.ocr` (survives between-wave importlib.reload in runner.py!)
-        sess_locks = getattr(self.ocr, "_persist_locked", None)
-        if sess_locks is None or (wave == 1 and buys_done == 0 and rerolls_done == 0):
-            sess_locks = {}
-            setattr(self.ocr, "_persist_locked", sess_locks)
+        sess_locks = self.locks
 
         eq_tiers_pre = self._scan_equipped_weapon_tiers(bgr_1280, weapons_owned) if weapons_owned >= 6 else None
         min_eq_tier = (
@@ -1507,36 +1452,16 @@ class CarbonShopBrain:
                     eq_by_tier = eq_tiers_pre or self._scan_equipped_weapon_tiers(bgr_1280, weapons_owned)
                     r_stat = float(stats.get("远程伤害", 0))
 
-                    _SLING_SPECS = {
-                        1: (2.0, 10.0, 1.22),
-                        2: (3.0, 13.0, 1.17),
-                        3: (4.0, 16.0, 1.13),
-                        4: (5.0, 20.0, 1.10),
-                    }
-
-                    def _sling_val(tk: int) -> float:
-                        hk, bk, cdk = _SLING_SPECS[max(1, min(4, tk))]
-                        eff_hits = 0.68 * hk + 0.32 * 1.0  # Weighted Horde/Double-Boss multi-bounce (68%) + Single-Elite (32%)
-                        return eff_hits * (bk + 0.8 * r_stat) / cdk
-
-                    can_direct_combine = (shop_t < 4) and (len(eq_by_tier[shop_t]) >= 1)
-                    confirmed_affordable = (buy_price is not None) and (gold is not None) and (gold >= buy_price)
-                    df_direct = (_sling_val(shop_t + 1) - _sling_val(shop_t)) if can_direct_combine else -1e9
-
-                    best_mt = None
-                    best_df_pre = -1e9
-                    for mt in (1, 2, 3):
-                        if len(eq_by_tier[mt]) >= 2 and not skip_labels.get(f"pre_merge_t{mt}", 0):
-                            df_mt = _sling_val(mt + 1) + _sling_val(shop_t) - 2.0 * _sling_val(mt)
-                            if df_mt > best_df_pre + 0.25:
-                                best_df_pre = df_mt
-                                best_mt = mt
-
-                    # Allow a white refill after pairing blues. Avoid breaking a
-                    # purple pair for a white if it loses estimated damage.
-                    if (confirmed_affordable and best_mt is not None
-                            and (best_df_pre > max(0.0, df_direct + 0.5)
-                                 or (not can_direct_combine and best_mt == 2 and shop_t == 1))):
+                    counts = {tier: len(slots) for tier, slots in eq_by_tier.items()}
+                    if sum(counts.values()) != 6 or not 1 <= shop_t <= 4:
+                        continue  # Uncertain OCR must not open the inventory.
+                    plan = choose_merge(
+                        counts, shop_t, lambda tier: slingshot_value(tier, r_stat),
+                        gold=gold, price=buy_price, allow_blue_refill=True,
+                        blocked={t for t in (1,2,3) if skip_labels.get(f"pre_merge_t{t}")},
+                    )
+                    if plan.action == "pair":
+                        best_mt, best_df_pre = plan.tier, plan.gain
                         mkey = f"pre_merge_t{best_mt}"
                         mx_s, my_s = eq_by_tier[best_mt][0]
                         self._pending_merge = True
@@ -1548,7 +1473,7 @@ class CarbonShopBrain:
                             "lock",
                             mkey,
                         )
-                    elif not can_direct_combine:
+                    elif plan.action == "skip":
                         # Neither direct-combine nor any net-positive confirmed-affordable pre-merge exists: skip!
                         continue
 
@@ -1659,8 +1584,8 @@ class CarbonShopBrain:
 
         # 4. Enter next wave!
         if self.has_piggy_bank and gold is not None:
-            self.ocr._savings["left"] = gold
-            print(f"[bank] W{wave} opening={self.ocr._savings.get('opening')} target={piggy_reserve} left={gold} expected_interest={gold//5 if wave<19 else 0}")
+            self.savings["left"] = gold
+            print(f"[bank] W{wave} opening={self.savings.get('opening')} target={piggy_reserve} left={gold} expected_interest={gold//5 if wave<19 else 0}")
         if go_btn:
             return go_btn[0], go_btn[1], f"🚀出发迎战第{wave + 1}波(HP:{stats.get('最大生命值','?')} 甲:{stats.get('护甲','?')} 远:{stats.get('远程伤害','?')})", "go", ""
         return 1125, 650, f"🚀出发迎战第{wave + 1}波", "go", ""

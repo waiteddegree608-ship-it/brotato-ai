@@ -14,7 +14,9 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / ".bgdeps"))
 from windows_capture import WindowsCapture
 from cv_bot import runner
-from cv_bot.win32_io import VK_MAP
+from cv_bot.win32_io import VK_MAP, KeyController
+from cv_bot.strategy import PROFILES
+import argparse
 
 def game_bgr_640(bgra):
     # Nearest-neighbor 2:1 reduction selects the same even pixels as [::2,::2].
@@ -55,6 +57,22 @@ class GameWindow:
             self.closed = True
         self.control = self.cap.start_free_threaded()
 
+    rect = (0, 0, 1280, 800)
+
+    def available(self):
+        if self.closed or not win32gui.IsWindow(self.h):
+            raise RuntimeError("Brotato closed")
+        return not win32gui.IsIconic(self.h)
+
+    def keys(self):
+        return WindowKeys(self)
+
+    def feed(self):
+        return WindowFeed(self)
+
+    def recorder(self, out_dir, fps):
+        return WindowVideo(self, out_dir, fps)
+
     def check(self):
         if not win32gui.IsWindow(self.h) or win32process.GetWindowThreadProcessId(self.h)[1]!=self.pid:
             raise RuntimeError("Brotato closed")
@@ -94,19 +112,27 @@ class GameWindow:
         win32gui.PostMessage(self.h,514,0,xy)
 
     def close(self):
-        self.control.stop()
+        if self.control is not None:
+            self.control.stop()
+            self.control = None
 
 class WindowFeed:
-    def __init__(self,rect):
+    def __init__(self, game):
+        self.game = game
         self.t=0
     def read(self):
-        f,self.t=game.frame(self.t)
+        f,self.t=self.game.frame(self.t)
         return game_bgr_640(f),self.t
     def close(self):
         pass
 
-class WindowKeys(runner.KeyController):
+class WindowKeys(KeyController):
+    def __init__(self, game):
+        super().__init__()
+        self.game = game
+
     def set_key(self,name,pressed):
+        game = self.game
         if (name in self._held)==pressed:
             return
         if pressed:
@@ -117,7 +143,8 @@ class WindowKeys(runner.KeyController):
         (self._held.add if pressed else self._held.discard)(name)
 
 class WindowVideo:
-    def __init__(self,out_dir,fps):
+    def __init__(self,game,out_dir,fps):
+        self.game = game
         self.out_dir,self.fps=out_dir,fps
         self.out_dir.mkdir(parents=True,exist_ok=True)
         self.stop_event=threading.Event()
@@ -132,7 +159,7 @@ class WindowVideo:
             start=time.monotonic()
             i=0
             while not self.stop_event.is_set():
-                data=game.latest
+                data=self.game.latest
                 if data:
                     self.proc.stdin.write(memoryview(data[0]).cast('B'))
                     i+=1
@@ -151,27 +178,34 @@ class WindowVideo:
             self.path=self.path.rename(self.out_dir/keep_as)
         return self.path
 
-if __name__=="__main__":
-    game=GameWindow()
-    runner.find_brotato_hwnd=lambda:game.h
-    runner.focus_window=lambda _:None
-    runner._nudge_window_away_from_toasts=lambda _:None
-    runner.is_foreground=lambda _:not game.closed and not win32gui.IsIconic(game.h)
-    runner.ScreenCapturer=lambda _:game
-    runner.CombatFeed=WindowFeed
-    runner.KeyController=WindowKeys
-    runner.click_norm=game.click
-    runner.GameplayRecorder=WindowVideo
-    print("[window-only]",game.pid,game.frame()[0].shape)
-    if '--probe' in sys.argv:
-        cv2.imwrite('window_check.png',game.grab_fast_640())
-        video=WindowVideo(runner.REC_DIR,24)
-        video.start('test')
-        time.sleep(2)
-        video.stop()
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", choices=sorted(PROFILES), default="ranger")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--probe", action="store_true")
+    mode.add_argument("--fresh", action="store_true")
+    args = parser.parse_args()
+    game = GameWindow()
+    try:
+        print("[window-only]", game.pid, game.frame()[0].shape)
+        if args.probe:
+            cv2.imwrite("window_check.png", game.grab_fast_640())
+            video = game.recorder(runner.REC_DIR, 24)
+            video.start("test")
+            try:
+                time.sleep(2)
+            finally:
+                video.stop()
+        else:
+            from cv_bot.review_queue import publish
+            result = runner.play_run(game, PROFILES[args.profile](), max_seconds=4500,
+                                     fresh_start=args.fresh, record=True)
+            publish(result)
+            print(result)
+    finally:
         game.close()
-    else:
-        from cv_bot.review_queue import publish
-        result=runner.play_run(max_seconds=4500,fresh_start='--fresh' in sys.argv,record=True)
-        publish(result)
-        print(result)
+
+
+if __name__ == "__main__":
+    main()
