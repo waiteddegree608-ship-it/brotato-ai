@@ -2,3 +2,8 @@ history/snapshots/** -text
 *.csv text eol=lf
 *.jsonl text eol=lf
 *.svg text eol=lf
+*.md text eol=lf
+cv_bot/*.py text eol=lf
+research/*.py text eol=lf
+tests/*.py text eol=lf
+history/** linguist-vendored
