@@ -31,13 +31,23 @@ def steer(owner, d, base, last, speed, limits, threats, can_trade, immune):
             not 0 < t - stamp <= 0.16
             or t >= until
             or math.hypot(gx - px, gy - py) < 21
-            or max(wx, wy) > min(96.0, speed * 1.2)
+            or (max(wx, wy) > min(96.0, speed * 1.2) and min(wx, wy) > 34.0)
             or min(wx, wy) > 56
         ):
             owner._exit_goal = lock = None
         else:
             owner._exit_goal = (t, until, gx, gy)
-    if not lock and (max(wx, wy) > min(84.0, speed) or min(wx, wy) > 46 or d["enemy_count"] < 10):
+    ipx_b = min(319, max(0, int(round(px))))
+    ipy_b = min(199, max(0, int(round(py))))
+    ed_here = float(d["enemy_edt"][ipy_b, ipx_b])
+    in_two_wall_corner = (
+        wx <= min(78.0, speed * 1.0)
+        and wy <= min(66.0, speed * 0.85)
+        and min(wx, wy) <= 46.0
+        and d["enemy_count"] >= 8
+    )
+    in_one_wall_pin = (min(wx, wy) <= 18.0 and d["enemy_count"] >= 10 and ed_here <= 14.5)
+    if not lock and not (in_two_wall_corner or in_one_wall_pin):
         return None
     if d["brute_windups"]:
         return None
@@ -84,9 +94,22 @@ def steer(owner, d, base, last, speed, limits, threats, can_trade, immune):
     # Prefer an exit big enough to keep moving. Do not bounce off the same
     # corner to reach a transient safe pocket or aim straight into an elite.
     future = area * 0.60 + tail * 0.40 + np.minimum(progress[:, -1], speed) * 0.22
-    future += 0.16 * np.minimum(42.0, wall[:, -1])
+    future += 0.34 * np.minimum(44.0, wall[:, -1])
     future -= 0.5 * np.maximum(0.0, speed * 0.46 - progress[:, 9])
     future -= 0.25 * np.maximum(0.0, 14.0 - d["spawn_edt"][iy[:, 9:], ix[:, 9:]].min(1))
+    # Penalize first-leg 45-deg wall-grinding AND first-leg diving deeper into a 90-deg corner
+    # (Iter6_W11 t=668..674s [South into corner -> imaginary West hook] ping-pong fix!):
+    raw_x3, raw_y3 = _X[:, 3] * speed + sx, _Y[:, 3] * speed + sy
+    grind3 = np.abs(raw_x3 - xx[:, 3]) + np.abs(raw_y3 - yy[:, 3])
+    wx0_c = min(-lo, hi)
+    wy0_c = min(-top, bot)
+    wx3_c = np.minimum(xx[:, 3] - lo, hi - xx[:, 3])
+    wy3_c = np.minimum(yy[:, 3] - top, bot - yy[:, 3])
+    c_depth0 = max(0.0, 84.0 - wx0_c) * max(0.0, 74.0 - wy0_c)
+    c_depth3 = np.maximum(0.0, 84.0 - wx3_c) * np.maximum(0.0, 74.0 - wy3_c)
+    corner_dive3 = np.maximum(0.0, c_depth3 - c_depth0)
+    # Never allow Leg 0 (0..0.24s) to step directly TOWARD a nearby wall (<52 grids away, Iter11_W12 f=20336/20340 East-into-right-wall fix!):
+    wall_dive3 = ((wx0_c < 52.0) & (wx3_c < wx0_c - 2.5)) | ((wy0_c < 46.0) & (wy3_c < wy0_c - 2.5))
     if lock:
         future -= 0.24 * np.minimum(90.0, np.hypot(px + xx[:, -1] - gx, py + yy[:, -1] - gy))
     # Allow one short contact band only if a hit is affordable or the
@@ -101,16 +124,19 @@ def steer(owner, d, base, last, speed, limits, threats, can_trade, immune):
     en = exposed[:, :3].min(1)
     bu = hazard[:, :3].min(1)
     ref = 15 * base
-    safe = (bu >= min(9.0, bu[ref])) & (progress[:, 3] >= speed * 0.135)
-    safe &= hazard[:, 3:6].min(1) >= 5.0
-    safe &= (en >= min(10.0, en[ref])) | ((immune > lag) & (en >= 5.0))
+    min_bu_gate = 6.2 if min(wx, wy) <= 30.0 else 8.2
+    safe = (bu >= min(min_bu_gate, bu[ref])) & (progress[:, 3] >= speed * 0.135)
+    safe &= hazard[:, 3:6].min(1) >= (4.2 if min(wx, wy) <= 30.0 else 5.0)
+    safe &= (en >= min(9.0 if min(wx, wy) <= 30.0 else 10.0, en[ref])) | ((immune > lag) & (en >= 5.0))
     safe &= (~touch.any(1)) | (can_trade & thin & (en >= min(6.0, en[ref])))
     # A path ending in a blocked wall is not an exit even with a clean endpoint.
+    # NEVER allow Leg 1 to dive deeper into a 90-deg corner (Iter9_W11 t=704.4s North into top-right corner fix!):
     safe &= np.hypot(xx[:, -1] - xx[:, -6], yy[:, -1] - yy[:, -6]) >= speed * 0.18
     safe &= (progress[:, -1] >= speed * 0.66) & (area >= 9.0) & (tail >= 11.0)
+    safe &= (corner_dive3 <= 220.0) & (~wall_dive3)
     cost = (np.maximum(0.0, 13.0 - exposed[:, :8]) * np.linspace(1.0, 0.35, 8)).max(1)
     cost += np.maximum(0.0, 10.0 - hazard[:, :5]).max(1) * 1.5
-    cost += np.where(touch.any(1), 12.0, 0.0)
+    cost += np.where(touch.any(1), 12.0, 0.0) + grind3 * 1.45 + corner_dive3 * 0.022
     value = future - cost
     value += 2.0 * (_D[_a, 0] * last[0] + _D[_a, 1] * last[1])
     value[~safe] = -np.inf

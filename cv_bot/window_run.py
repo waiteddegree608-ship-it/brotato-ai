@@ -49,8 +49,9 @@ class GameWindow:
             if not (0<=x<=frame.width-1280 and 0<=y<=frame.height-800):
                 return
             data = frame.frame_buffer[y:y+800,x:x+1280].copy()
+            small_bgr = data[::2, ::2, :3].copy()
             with self.update:
-                self.latest = (data,time.monotonic())
+                self.latest = (data, time.monotonic(), small_bgr)
                 self.update.notify_all()
         @self.cap.event
         def on_closed():
@@ -88,27 +89,27 @@ class GameWindow:
                 after = self.latest[1]
             if not self.update.wait_for(lambda: self.latest and self.latest[1]>after,2) or self.closed:
                 raise RuntimeError("Game window capture stopped")
-            data,t = self.latest
+            data, t, small_bgr = self.latest
         if time.monotonic()-t>1:
             raise RuntimeError("Game image stale")
         self.check()
-        return data,t
+        return data, t, small_bgr
 
     def grab_1280(self,*args):
         return cv2.cvtColor(self.frame()[0],cv2.COLOR_BGRA2BGR)
 
     def grab_fast_640(self,*args):
-        return game_bgr_640(self.frame()[0])
+        return self.frame()[2]
 
-    def click(self,rect,x,y):
+    def click(self,rect,x,y,hold_s=.065):
         self.check()
         if not (0<=x<1280 and 0<=y<800):
             raise ValueError("Invalid game coordinates")
         xy = (int(y)<<16)|int(x)
         win32gui.PostMessage(self.h,512,0,xy)
-        time.sleep(.04)
+        time.sleep(.045)
         win32gui.PostMessage(self.h,513,1,xy)
-        time.sleep(.065)
+        time.sleep(max(.065, float(hold_s)))
         win32gui.PostMessage(self.h,514,0,xy)
 
     def close(self):
@@ -121,8 +122,8 @@ class WindowFeed:
         self.game = game
         self.t=0
     def read(self):
-        f,self.t=self.game.frame(self.t)
-        return game_bgr_640(f),self.t
+        _, self.t, small_bgr = self.game.frame(self.t)
+        return small_bgr, self.t
     def close(self):
         pass
 

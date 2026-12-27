@@ -40,7 +40,7 @@ def choose(d, last, speed, limits, pursuers, base, totals, check_room=False):
     if not d['slash_tele_count']:
         b[:,4:]+=12.
     # Positions of confirmed fast objects matter even if moving off the original ray.
-    for obstacles,scale,target,pad in ((d['projs'],.5,b,4.),(d['chargers_g'],1.,e,7.)):
+    for obstacles,scale,target,pad in ((d['projs'],.5,b,4.),(d['chargers_g'],1.,e,11.5)):
         for x0,y0,vx,vy in obstacles:
             rx,ry=x0*scale-px,y0*scale-py
             if abs(rx)>105 or abs(ry)>105 or vx*vx+vy*vy<484:continue
@@ -51,6 +51,10 @@ def choose(d, last, speed, limits, pursuers, base, totals, check_room=False):
             delta_y=yy-(ry+vy*(_T+lag))
             dist=np.sqrt(delta_x*delta_x+delta_y*delta_y)-pad
             np.minimum(target,dist,out=target)
+
+    for x_el, y_el, u_el, v_el in d.get('elites_g', ())[:2]:
+        d_el = np.hypot(px + xx - x_el - u_el * (_T + lag), py + yy - y_el - v_el * (_T + lag)) - 12.0
+        np.minimum(e, d_el, out=e)
 
     # Pursuers home towards the changing position, including during input delay.
     # Keep minimum gap per path, so a later escape never erases an earlier hit.
@@ -75,10 +79,34 @@ def choose(d, last, speed, limits, pursuers, base, totals, check_room=False):
     risk=np.maximum(np.maximum(hit,shot),p)*_WEIGHT
     cost=risk.max(1)+risk.sum(1)*.055
     cost+=np.maximum(0.,(speed*.44-np.hypot(xx[:,-1],yy[:,-1]))/(speed*.44))*.32
-    # When approaching a dense pack, count independent exits 0.6 to 1.0s
+    # Anti-Wall-Herding & Anti-45-Deg-Wall-Grind Law (Iter4_W11 t=709.5..712.9s Pursuer bottom-wall fix!):
+    # 1) Never pick a first leg that clips against a nearby wall boundary (wasting 30%..100% of escape speed!).
+    raw_x2, raw_y2 = _X[:, 2] * speed + sx, _Y[:, 2] * speed + sy
+    clip_grind = np.abs(raw_x2 - xx[:, 2]) + np.abs(raw_y2 - yy[:, 2])
+    cost += (clip_grind / np.maximum(1.0, speed * 0.15)) * 0.88
+    # 2) Never flee Pursuers/packs/Elites radially INTO an outer arena wall or corner (including Leg 0 `xx[:, 2]`!) when lateral/interior room exists!
+    wx_all = np.minimum(xx[:, 2:] - lo, hi - xx[:, 2:])
+    wy_all = np.minimum(yy[:, 2:] - top, bottom - yy[:, 2:])
+    wall_all_min = np.minimum(wx_all, wy_all).min(1)
+    wall_now = min(-lo, hi, -top, bottom)
+    wx0_r, wy0_r = min(-lo, hi), min(-top, bottom)
+    leg0_wall_dive = ((wx0_r < 46.0) & (wx_all[:, 0] < wx0_r - 1.5)) | ((wy0_r < 42.0) & (wy_all[:, 0] < wy0_r - 1.5))
+    approaching_wall = (wall_all_min < (wall_now - 1.5)) | leg0_wall_dive
+    wall_pen = np.where(
+        approaching_wall | (wall_all_min < 14.0),
+        np.maximum(0.0, (40.0 - wall_all_min) / 40.0) * (0.72 if (pursuers or d.get('elites_g')) else 0.44),
+        0.0,
+    ) + np.where(leg0_wall_dive, 0.36, 0.0)
+    corner_pen = (
+        np.maximum(0.0, (58.0 - wx_all[:, -1]) / 58.0)
+        * np.maximum(0.0, (50.0 - wy_all[:, -1]) / 50.0)
+        * (0.95 if (pursuers or d.get('elites_g')) else 0.58)
+    )
+    cost += wall_pen + corner_pen
+    # When approaching a dense pack OR pursued by fast Pursuers, count independent exits 0.6 to 1.0s
     # away. Paths clipped against the same edge cannot represent distinct exits.
     exits=None
-    if check_room and d['enemy_count']>=14 and not d['slash_tele_count']:
+    if check_room and (d['enemy_count']>=10 or bool(pursuers)) and not d['slash_tele_count']:
         ex = xx[:,-1] + .40 * speed * (_X[:,-1]-_X[:,-2])/.05
         ey = yy[:,-1] + .40 * speed * (_Y[:,-1]-_Y[:,-2])/.05
         tx=np.clip(np.rint(ex+px).astype(np.int32),0,319)
@@ -100,9 +128,8 @@ def choose(d, last, speed, limits, pursuers, base, totals, check_room=False):
     safe&=totals>=totals[base]-42000.
     safe&=(viable>0)|(score[base]-score>.55)
     safe&=(bu>=min(14.,bu[base]))|(en>=en[base]+3.)
-    # Do not initiate a U-turn on weak evidence while a usable continuation
-    # remains. A confirmed pursuer or a blocked path can override this.
-    if not pursuers and viable[base]:
+    # Do not initiate a U-turn when a usable non-reversing continuation remains (even with Pursuers, U-turning into 0 net velocity kills us!).
+    if viable[base] or (pursuers and (viable[np.abs((np.arange(8)-base+4)%8-4) <= 2] > 0).any()):
         safe &= np.abs((np.arange(8)-base+4)%8-4) <= 2
     # Keep the old reflex score as a tie-break for pickups, elites, windups and walls.
     adjusted=score+np.maximum(0.,totals[base]-totals)/73000.

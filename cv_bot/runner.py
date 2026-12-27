@@ -302,8 +302,8 @@ def play_run(
 
                 dt_tick = time.perf_counter() - t_tick0
                 combat_ticks += 1
-                combat_time_acc += max(.016, dt_tick)
-                if dt_tick < 0.016:
+                combat_time_acc += max(.008, dt_tick)
+                if feed is None and dt_tick < 0.016:
                     time.sleep(0.016 - dt_tick)
                 continue
 
@@ -386,7 +386,13 @@ def play_run(
 
             elif screen == "upgrades":
                 bx, by, desc = shop_brain.pick_best_upgrade(items, wave=wave_est, bgr_1280=frame_1280)
-                click_norm(rect, bx, by)
+                if "禁用并回收" in desc:
+                    try:
+                        click_norm(rect, bx, by, 0.52)
+                    except TypeError:
+                        click_norm(rect, bx, by)
+                else:
+                    click_norm(rect, bx, by)
                 narrator.say(desc, force=True)
                 log({"t": round(now - t_start, 1), "event": "upgrade", "desc": desc, "wave": wave_est, "stats": shop_brain.last_stats})
                 print(f"[W{wave_est} UPG] {desc}")

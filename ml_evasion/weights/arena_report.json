@@ -1,0 +1,72 @@
+{
+  "handwritten_v33": {
+    "overall_win_rate": 0.6875,
+    "avg_survived_s": 50.82,
+    "avg_coins": 23.71,
+    "avg_fruits": 5.41,
+    "avg_flip_rate": 0.525,
+    "by_scenario": {
+      "w7_egg_slasher": 0.375,
+      "w10_charger_horde": 0.938,
+      "w12_pursuer_hell": 0.375,
+      "w15_boss_pursuer": 0.812,
+      "w20_dual_boss": 0.938
+    }
+  },
+  "neat": {
+    "overall_win_rate": 0.175,
+    "avg_survived_s": 23.14,
+    "avg_coins": 9.57,
+    "avg_fruits": 1.15,
+    "avg_flip_rate": 1.312,
+    "by_scenario": {
+      "w7_egg_slasher": 0.0,
+      "w10_charger_horde": 0.0,
+      "w12_pursuer_hell": 0.0,
+      "w15_boss_pursuer": 0.188,
+      "w20_dual_boss": 0.688
+    }
+  },
+  "es": {
+    "overall_win_rate": 0.175,
+    "avg_survived_s": 26.01,
+    "avg_coins": 10.78,
+    "avg_fruits": 1.81,
+    "avg_flip_rate": 1.37,
+    "by_scenario": {
+      "w7_egg_slasher": 0.0,
+      "w10_charger_horde": 0.0,
+      "w12_pursuer_hell": 0.0,
+      "w15_boss_pursuer": 0.062,
+      "w20_dual_boss": 0.812
+    }
+  },
+  "ppo": {
+    "overall_win_rate": 0.3375,
+    "avg_survived_s": 35.0,
+    "avg_coins": 25.75,
+    "avg_fruits": 2.38,
+    "avg_flip_rate": 0.556,
+    "by_scenario": {
+      "w7_egg_slasher": 0.0,
+      "w10_charger_horde": 0.375,
+      "w12_pursuer_hell": 0.062,
+      "w15_boss_pursuer": 0.312,
+      "w20_dual_boss": 0.938
+    }
+  },
+  "ensemble": {
+    "overall_win_rate": 0.3375,
+    "avg_survived_s": 32.63,
+    "avg_coins": 24.09,
+    "avg_fruits": 2.15,
+    "avg_flip_rate": 0.608,
+    "by_scenario": {
+      "w7_egg_slasher": 0.062,
+      "w10_charger_horde": 0.5,
+      "w12_pursuer_hell": 0.062,
+      "w15_boss_pursuer": 0.312,
+      "w20_dual_boss": 0.75
+    }
+  }
+}

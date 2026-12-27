@@ -18,27 +18,37 @@ def sweep(owner, d, last, speed, limits, base, totals):
     t = d["t"]
     goal = owner._material_goal
     owner._material_goal = None
+    has_hurt_fruit = bool(d.get("fruits")) and d["hp_ratio"] < 0.84
     if (
-        d["hp_ratio"] < 0.63
+        (d["hp_ratio"] < 0.44 and not has_hurt_fruit)
+        or d["hp_ratio"] < 0.18
         or d["elites_g"]
         or d.get("aoe_rings_g")
-        or len(d["projs"]) > 8
+        or len(d["projs"]) > 10
     ):
         return
     x, y = d["player_grid"]
     lag = min(0.10, max(0.0, d.get("input_lag", 0.0)) + 0.016)
     ox, oy = x + last[0] * speed * lag, y + last[1] * speed * lag
-    mid = getattr(owner, "_wave", 1) >= 7
-    if mid and d["hp_ratio"] < 0.76:
+    mid = getattr(owner, "_wave", 1) >= 8
+    if mid and d["hp_ratio"] < 0.54 and not has_hurt_fruit:
         return
     drops = []
-    for u, v in d["coins"] + d["fruits"]:
-        a, b = u * 0.5 - ox, v * 0.5 - oy
-        if 13**2 < a * a + b * b < (184 if mid else speed * 1.2 + 11) ** 2:
-            if not any((a - m) ** 2 + (b - n) ** 2 < 20 for m, n in drops):
-                drops.append((a, b))
-                if len(drops) >= 64:
-                    break
+    drop_weights = []
+    f_w = 4.6 if d["hp_ratio"] < 0.55 else (2.8 if d["hp_ratio"] < 0.84 else 1.2)
+    for is_fr, seq in ((True, d["fruits"]), (False, d["coins"])):
+        if (not is_fr) and d["hp_ratio"] < 0.38:
+            continue
+        for u, v in seq:
+            a, b = u * 0.5 - ox, v * 0.5 - oy
+            if (9 if is_fr else 13) ** 2 < a * a + b * b < (190 if (mid or is_fr) else speed * 1.2 + 11) ** 2:
+                if not any((a - m) ** 2 + (b - n) ** 2 < 20 for m, n in drops):
+                    drops.append((a, b))
+                    drop_weights.append(f_w if is_fr else 1.0)
+                    if len(drops) >= 64:
+                        break
+        if len(drops) >= 64:
+            break
     if not drops:
         return
     path = RAYS * speed
@@ -54,17 +64,20 @@ def sweep(owner, d, last, speed, limits, base, totals):
         dy = yy[:, :9] + y - 0.5 * (by + vy * (lag + T[:9]))
         np.minimum(b[:, :9], np.hypot(dx, dy) - 4.0, out=b[:, :9])
     for bx, by, vx, vy in d.get("chargers_g", ()):
-        if math.hypot(bx - x, by - y) < 45 or math.hypot(vx, vy) < 22:
+        spd_c = math.hypot(vx, vy)
+        if spd_c < 22:
+            continue
+        if math.hypot(bx - x, by - y) < 45:
             return
         dx = xx[:, :10] + x - (bx + vx * (lag + T[:10]))
         dy = yy[:, :10] + y - (by + vy * (lag + T[:10]))
         np.minimum(e[:, :10], np.hypot(dx, dy) - 10.0, out=e[:, :10])
     spawn = d["spawn_edt"][iy, ix]
     aoe = d["aoe_edt"][iy, ix]
-    clear = inside & (e >= 11) & (b >= 11) & (spawn >= 12) & (aoe >= 12)
-    clear[:, :5] &= (e[:, :5] >= 14) & (b[:, :5] >= 14)
+    clear = inside & (e >= 10) & (b >= 11) & (spawn >= 11) & (aoe >= 12)
+    clear[:, :5] &= (e[:, :5] >= 12.5) & (b[:, :5] >= 13)
     if mid:
-        clear[:, :7] &= (e[:, :7] >= 16) & (b[:, :7] >= 15) & (spawn[:, :7] >= 15)
+        clear[:, :7] &= (e[:, :7] >= 14.0) & (b[:, :7] >= 14) & (spawn[:, :7] >= 13.5)
     open_path = np.logical_and.accumulate(clear, axis=1)
     # Stop scoring beyond the first obstruction. Do not demand a clear
     # full second if we can pick up the cluster and turn earlier.
@@ -79,7 +92,7 @@ def sweep(owner, d, last, speed, limits, base, totals):
     hit = np.clip((144.0 - dsq) / 95.0, 0.0, 1.0) * open_path[ids, :, None]
     gain = (hit * (1.0 - 0.38 * T[None, :, None])).max(1)
     h = FIRST[ids]
-    reward = gain.sum(1)
+    reward = (gain * np.asarray(drop_weights, dtype=np.float32)[None, :]).sum(1)
     heading = D[h] @ np.asarray(last)
     utility = (
         reward
@@ -158,7 +171,7 @@ def sweep(owner, d, last, speed, limits, base, totals):
                         cluster=int(count[edge_idx]),
                         advance=round(float(delta[z]), 1),
                     )
-    if best < 0.54 or (direction != base and best - old < 0.20 and not held):
+    if best < 0.42 or (direction != base and best - old < 0.16 and not held):
         return
     if (
         direction != base

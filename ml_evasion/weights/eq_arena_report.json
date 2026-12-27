@@ -1,0 +1,86 @@
+{
+  "handwritten_v33": {
+    "overall_win_rate": 0.6875,
+    "avg_survived_s": 50.82,
+    "avg_coins": 23.71,
+    "avg_fruits": 5.41,
+    "avg_flip_rate": 0.525,
+    "by_scenario": {
+      "w7_egg_slasher": 0.375,
+      "w10_charger_horde": 0.938,
+      "w12_pursuer_hell": 0.375,
+      "w15_boss_pursuer": 0.812,
+      "w20_dual_boss": 0.938
+    }
+  },
+  "eq_neat": {
+    "overall_win_rate": 0.875,
+    "avg_survived_s": 54.35,
+    "avg_coins": 5.46,
+    "avg_fruits": 0.93,
+    "avg_flip_rate": 0.124,
+    "by_scenario": {
+      "w7_egg_slasher": 0.938,
+      "w10_charger_horde": 1.0,
+      "w12_pursuer_hell": 0.625,
+      "w15_boss_pursuer": 0.812,
+      "w20_dual_boss": 1.0
+    }
+  },
+  "eq_es": {
+    "overall_win_rate": 0.95,
+    "avg_survived_s": 58.48,
+    "avg_coins": 41.52,
+    "avg_fruits": 6.85,
+    "avg_flip_rate": 0.067,
+    "by_scenario": {
+      "w7_egg_slasher": 0.875,
+      "w10_charger_horde": 1.0,
+      "w12_pursuer_hell": 0.875,
+      "w15_boss_pursuer": 1.0,
+      "w20_dual_boss": 1.0
+    }
+  },
+  "eq_ppo": {
+    "overall_win_rate": 0.9125,
+    "avg_survived_s": 56.07,
+    "avg_coins": 11.11,
+    "avg_fruits": 3.27,
+    "avg_flip_rate": 0.03,
+    "by_scenario": {
+      "w7_egg_slasher": 0.938,
+      "w10_charger_horde": 1.0,
+      "w12_pursuer_hell": 0.688,
+      "w15_boss_pursuer": 0.938,
+      "w20_dual_boss": 1.0
+    }
+  },
+  "eq_bc_ppo": {
+    "overall_win_rate": 0.8375,
+    "avg_survived_s": 54.88,
+    "avg_coins": 34.76,
+    "avg_fruits": 7.01,
+    "avg_flip_rate": 0.116,
+    "by_scenario": {
+      "w7_egg_slasher": 0.375,
+      "w10_charger_horde": 1.0,
+      "w12_pursuer_hell": 0.875,
+      "w15_boss_pursuer": 0.938,
+      "w20_dual_boss": 1.0
+    }
+  },
+  "eq_ensemble": {
+    "overall_win_rate": 0.9,
+    "avg_survived_s": 57.46,
+    "avg_coins": 30.04,
+    "avg_fruits": 6.17,
+    "avg_flip_rate": 0.097,
+    "by_scenario": {
+      "w7_egg_slasher": 0.562,
+      "w10_charger_horde": 1.0,
+      "w12_pursuer_hell": 1.0,
+      "w15_boss_pursuer": 0.938,
+      "w20_dual_boss": 1.0
+    }
+  }
+}

@@ -12,8 +12,8 @@ class DataTests(unittest.TestCase):
     def test_sessions(self):
         with (ROOT/"data/sessions.csv").open(encoding="utf8") as f:
             rows=list(csv.DictReader(f))
-        self.assertEqual(len(rows),203)
-        self.assertEqual(sum(int(r["events"]) for r in rows),42008)
+        self.assertEqual(len(rows),324)
+        self.assertEqual(sum(int(r["events"]) for r in rows),302059)
         for row in rows:
             lines=(ROOT/"data/events"/(row["session"]+".jsonl")).read_text("utf8").splitlines()
             self.assertEqual(len(lines),int(row["events"]))

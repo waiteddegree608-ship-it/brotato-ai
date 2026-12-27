@@ -1,0 +1,12 @@
+{
+  "champion": "eq_es",
+  "deploy_mode": "v2_v3_ppo",
+  "win_rates": {
+    "eq_bc_ppo": 0.8375,
+    "eq_ppo": 0.9125,
+    "eq_es": 0.95,
+    "eq_neat": 0.875
+  },
+  "eq_ensemble_win_rate": 0.9,
+  "baseline_v33_win_rate": 0.6875
+}
