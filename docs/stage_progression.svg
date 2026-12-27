@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 340" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#dce9fa">
+<rect width="980" height="340" rx="14" fill="#0d1626" stroke="#243654" stroke-width="1.5"/>
+<text x="32" y="36" font-size="18.5" font-weight="bold" fill="#f0f6fc">Fig. 2  Stage-by-Stage Empirical Breakthrough Rates Across Algorithmic Iterations</text>
+<text x="32" y="56" font-size="12.5" fill="#8ca5c6">Left: Conditional Wave-11 Pass Rate P(Wave &gt;= 12 | Wave &gt;= 11)   |   Right: Late-Game Arrival P(Wave &gt;= 15) &amp; Stage Mean Wave</text>
+<rect x="34" y="72" width="446" height="246" rx="10" fill="#121f36" stroke="#223553"/>
+<text x="52" y="95" font-size="13.5" font-weight="bold" fill="#5ad7c2">A. Wave-11 Conditional Pass Rate (%)</text>
+<path d="M72 262 H458" stroke="#263a59" stroke-dasharray="3 3"/><text x="65" y="266" text-anchor="end" font-size="11" fill="#7f9bbd">0%</text>
+<path d="M72 226 H458" stroke="#263a59" stroke-dasharray="3 3"/><text x="65" y="230" text-anchor="end" font-size="11" fill="#7f9bbd">25%</text>
+<path d="M72 190 H458" stroke="#263a59" stroke-dasharray="3 3"/><text x="65" y="194" text-anchor="end" font-size="11" fill="#7f9bbd">50%</text>
+<path d="M72 154 H458" stroke="#263a59" stroke-dasharray="3 3"/><text x="65" y="158" text-anchor="end" font-size="11" fill="#7f9bbd">75%</text>
+<path d="M72 117 H458" stroke="#263a59" stroke-dasharray="3 3"/><text x="65" y="121" text-anchor="end" font-size="11" fill="#7f9bbd">100%</text>
+<rect x="500" y="72" width="446" height="246" rx="10" fill="#121f36" stroke="#223553"/>
+<text x="518" y="95" font-size="13.5" font-weight="bold" fill="#ffcb67">B. Wave &gt;= 15 Arrival Rate (%) &amp; Mean Wave</text>
+<path d="M538 262 H926" stroke="#263a59" stroke-dasharray="3 3"/><text x="531" y="266" text-anchor="end" font-size="11" fill="#7f9bbd">0%</text>
+<path d="M538 226 H926" stroke="#263a59" stroke-dasharray="3 3"/><text x="531" y="230" text-anchor="end" font-size="11" fill="#7f9bbd">10%</text>
+<path d="M538 190 H926" stroke="#263a59" stroke-dasharray="3 3"/><text x="531" y="194" text-anchor="end" font-size="11" fill="#7f9bbd">20%</text>
+<path d="M538 154 H926" stroke="#263a59" stroke-dasharray="3 3"/><text x="531" y="158" text-anchor="end" font-size="11" fill="#7f9bbd">30%</text>
+<path d="M538 118 H926" stroke="#263a59" stroke-dasharray="3 3"/><text x="531" y="122" text-anchor="end" font-size="11" fill="#7f9bbd">40%</text>
+<rect x="86" y="239.7" width="36" height="22.3" rx="4" fill="#5c82b5" opacity="0.88"/>
+<text x="104" y="232.7" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">15.4%</text>
+<text x="104" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SI</text>
+<text x="104" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">4/26</text>
+<rect x="552" y="254.2" width="36" height="7.8" rx="4" fill="#ffcb67" opacity="0.88"/>
+<text x="570" y="247.2" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">2.2%</text>
+<text x="570" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SI</text>
+<text x="570" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 10.2</text>
+<text x="570" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W11</text>
+<rect x="151" y="237.8" width="36" height="24.2" rx="4" fill="#5c82b5" opacity="0.88"/>
+<text x="169" y="230.8" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">16.7%</text>
+<text x="169" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SII</text>
+<text x="169" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">1/6</text>
+<rect x="617" y="260.0" width="36" height="2.0" rx="4" fill="#415a77" opacity="0.88"/>
+<text x="635" y="253.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">0.0%</text>
+<text x="635" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SII</text>
+<text x="635" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 9.9</text>
+<text x="635" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W11</text>
+<rect x="216" y="225.8" width="36" height="36.2" rx="4" fill="#4ea8de" opacity="0.88"/>
+<text x="234" y="218.8" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">25.0%</text>
+<text x="234" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SIII</text>
+<text x="234" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">3/12</text>
+<rect x="682" y="214.0" width="36" height="48.0" rx="4" fill="#ffcb67" opacity="0.88"/>
+<text x="700" y="207.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">13.3%</text>
+<text x="700" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SIII</text>
+<text x="700" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 11.4</text>
+<text x="700" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W11</text>
+<rect x="281" y="205.6" width="36" height="56.4" rx="4" fill="#4ea8de" opacity="0.88"/>
+<text x="299" y="198.6" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">38.9%</text>
+<text x="299" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SIV</text>
+<text x="299" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">7/18</text>
+<rect x="747" y="260.0" width="36" height="2.0" rx="4" fill="#415a77" opacity="0.88"/>
+<text x="765" y="253.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">0.0%</text>
+<text x="765" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SIV</text>
+<text x="765" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 9.7</text>
+<text x="765" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W10.5</text>
+<rect x="346" y="168.8" width="36" height="93.2" rx="4" fill="#5ad7c2" opacity="0.88"/>
+<text x="364" y="161.8" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">64.3%</text>
+<text x="364" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SV</text>
+<text x="364" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">18/28</text>
+<rect x="812" y="193.4" width="36" height="68.6" rx="4" fill="#ff6b6b" opacity="0.88"/>
+<text x="830" y="186.4" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">19.0%</text>
+<text x="830" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SV</text>
+<text x="830" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 11.5</text>
+<text x="830" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W11</text>
+<rect x="411" y="142.9" width="36" height="119.1" rx="4" fill="#5ad7c2" opacity="0.88"/>
+<text x="429" y="135.9" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#e6f1ff">82.1%</text>
+<text x="429" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SVI</text>
+<text x="429" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">23/28</text>
+<rect x="877" y="142.0" width="36" height="120.0" rx="4" fill="#ffcb67" opacity="0.88"/>
+<text x="895" y="135.0" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#ffe8b3">33.3%</text>
+<text x="895" y="280" text-anchor="middle" font-size="11" font-weight="bold" fill="#c9dbf2">SVI</text>
+<text x="895" y="294" text-anchor="middle" font-size="9.5" fill="#85a0c2">avg 12.2</text>
+<text x="895" y="307" text-anchor="middle" font-size="9.5" fill="#9fb6d4">med W12</text>
+<polyline points="104,239.7 169,237.8 234,225.8 299,205.6 364,168.8 429,142.9" fill="none" stroke="#a8ffef" stroke-width="2" stroke-opacity="0.7"/>
+</svg>

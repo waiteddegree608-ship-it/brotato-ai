@@ -8,4 +8,6 @@ ml_evasion/*.py text eol=lf
 ml_evasion/weights/*.json text eol=lf
 research/*.py text eol=lf
 tests/*.py text eol=lf
+*.png binary
+*.npz binary
 history/** linguist-vendored

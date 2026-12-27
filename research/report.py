@@ -1,7 +1,7 @@
 """Rebuild the public research tables from completed numbered runs."""
 import csv
 from pathlib import Path
-from statistics import median
+from statistics import mean, median
 from collections import Counter
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,26 +17,56 @@ def report():
     builds = {(int(b['run']), int(b['shop'])): b for b in rows('builds')}
     waves = {(int(b['run']), int(b['wave'])): b for b in rows('performance')}
     hits = Counter((int(h['run']), int(h['wave'])) for h in rows('hits'))
-    lines = ['# 按入场属性和版本分组的实测结果', '',
-             '运行 `python research/report.py` 可重新生成本页。仅纳入有战败结算的编号局。过第 11 波定义为进入第 12 波。', '',
-             '| 编号 | 结算局 | 中位波 | 最高波 | 到第 11 波 | 过第 11 波 | 到第 15 波 | 到第 16 波 | 到第 18 波 |',
-             '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
-    groups = [
+    lines = ['# 按演进阶段与入场属性分组的实测结果', '',
+             '运行 `python research/report.py` 可从 `data/*.csv` 重新生成本页。仅纳入有战败结算的编号局（`使用重新挑战：0`）。过第 11 波定义为进入第 12 波。', '',
+             '## 六阶段算法演进总表', '',
+             '| 演进阶段（编号范围） | 结算局 $N$ | 均值波 | 中位波 | 最高波 | 到第 11 波 | 过第 11 波（条件通过率） | 到第 15 波 | 到第 16 波 | 到第 18 波 |',
+             '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+    stage_groups = [
+        ('Stage I（1–47：单帧距离场 + 静态启发式）', 1, 47),
+        ('Stage II（48–57：追猎怪截击 + 双墙突围）', 48, 57),
+        ('Stage III（58–72：异步提速 + 折线收割 + 六槽合成）', 58, 72),
+        ('Stage IV（75–110：236 道具表 + 凸效用 + 空间记忆）', 75, 110),
+        ('Stage V（111–152：C8 旋转等变神经/进化集成）', 111, 152),
+        ('Stage VI（153–191：29 套回归门禁 + 亚像素防丢锁视觉）', 153, 191),
+        ('前期基线合计（1–72）', 1, 72),
+        ('重构与神经避障合计（75–191）', 75, 191),
+        ('全量累计（1–191）', 1, 191),
+    ]
+    for label, start, end in stage_groups:
+        a = [w for i, w in outcomes.items() if start <= i <= end]
+        n = len(a)
+        w11 = sum(w >= 11 for w in a)
+        w12 = sum(w >= 12 for w in a)
+        w15 = sum(w >= 15 for w in a)
+        w16 = sum(w >= 16 for w in a)
+        w18 = sum(w >= 18 for w in a)
+        cond = f'{w12} ({100.0 * w12 / max(1, w11):.1f}%)'
+        lines.append(
+            f'| {label} | {n} | {mean(a):.2f} | {median(a):g} | {max(a)} | '
+            f'{w11} ({100.0 * w11 / n:.1f}%) | {cond} | '
+            f'{w15} ({100.0 * w15 / n:.1f}%) | {w16} ({100.0 * w16 / n:.1f}%) | {w18} |'
+        )
+
+    lines += ['', '## 细粒度批次对照表', '',
+              '| 编号 | 结算局 | 中位波 | 最高波 | 到第 11 波 | 过第 11 波 | 到第 15 波 | 到第 16 波 | 到第 18 波 |',
+              '|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    fine_groups = [
         (1, 21), (22, 31), (32, 32), (33, 42), (43, 47), (48, 51), (52, 57), (58, 65), (66, 72),
         (1, 72),
         (75, 110), (111, 152), (153, 191),
         (75, 191),
         (1, 191),
     ]
-    for start, end in groups:
+    for start, end in fine_groups:
         a = [w for i, w in outcomes.items() if start <= i <= end]
         lines.append(
             f'| {start}–{end} | {len(a)} | {median(a):g} | {max(a)} | '
             f'{sum(w >= 11 for w in a)} | {sum(w >= 12 for w in a)} | '
             f'{sum(w >= 15 for w in a)} | {sum(w >= 16 for w in a)} | {sum(w >= 18 for w in a)} |'
         )
-    lines += ['', '## 第 11 波入场比较', '',
-              '每局只取第 10 店离店时的最后一条属性。缺失项不补零。低组小于分界，高组大于等于分界。分界取便于阅读的整数，未优化胜率。', '',
+    lines += ['', '## 第 11 波入场面板分组比较（N = 118）', '',
+              '每局只取第 10 店离店时的最后一条属性。缺失项不补零。低组小于分界，高组大于等于分界。分界取固定整数，未事后调优。', '',
               '| 属性 | 分界 | 低组过关 / 样本 | 高组过关 / 样本 | 未过组中位 | 过关组中位 |',
               '|---|---:|---:|---:|---:|---:|']
     players = sorted(i for i, w in outcomes.items() if w >= 11 and (i, 10) in builds)
@@ -58,7 +88,7 @@ def report():
         a = ' / '.join(builds[i, 10].get(k) or '—' for k in 'hp armor ranged_damage attack_speed speed life_steal luck'.split())
         w = waves.get((i, 11), {})
         lines.append(f"| {i} | {outcomes[i]} | {a} | {w.get('fps') or '—'} | {w.get('latency_p95_ms') or '—'} | {hits[i, 11] if w else '—'} |")
-    lines += ['', '## 局限', '', '装备、地图事件、敌人组合和代码版本同时变化。各行共用样本，属性之间也相关。早死局无法进入入场比较。样本内的分组差值不能解释为单独加点的因果收益。']
+    lines += ['', '## 统计局限声明', '', '装备、地图随机事件、敌人组合和代码版本随阶段共同演化；各属性行共用同批样本且彼此相关；第 10 波前阵亡的对局不进入第 11 波入场面板比较。样本内的分组差值用于检验策略假设，不能直接解释为单一属性加点的独立因果效应。']
     return '\n'.join(lines) + '\n'
 
 
